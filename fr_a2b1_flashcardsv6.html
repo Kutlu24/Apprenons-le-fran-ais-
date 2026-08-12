@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fransızca A2-B1 — Kelime Kartları</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0a1a;color:#fff;font-family:Arial, Tahoma, sans-serif}
+#topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#111128;border-bottom:2px solid #00d9ff}
+#topbar-left{display:flex;align-items:center}
+#counter{font-size:18px;color:#aaa;margin-right:10px}
+#settingsBtn,#fullscreenToggle{padding:7px 14px;font-size:16px;border-radius:8px;border:2px solid rgba(0,217,255,0.25);background:rgba(0,217,255,0.08);color:#00d9ff;cursor:pointer}
+#clock{font-size:22px;color:#00ff88;font-weight:bold;letter-spacing:1px}
+#progress-bar-wrap{width:100%;height:5px;background:rgba(255,255,255,0.06)}
+#progress-bar{height:5px;background:#00d9ff;width:0%;transition:width 0.3s}
+#card-area{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100vh - 140px);padding:14px 8px;text-align:center}
+#card{background:rgba(255,255,255,0.04);border:2px solid rgba(0,217,255,0.25);border-radius:22px;padding:28px;width:100%;max-width:980px;box-shadow:0 10px 40px rgba(0,0,0,0.6);position:relative}
+#fav-btn{position:absolute;top:12px;right:14px;font-size:28px;background:none;border:none;color:#555;cursor:pointer}
+#daily-badge{position:absolute;top:12px;left:14px;background:#ff9f40;color:#000;font-size:13px;padding:3px 10px;border-radius:12px;display:none}
+#word{font-size:44px;font-weight:800;color:#00d9ff;margin-bottom:8px;line-height:1.1;cursor:pointer;user-select:none;transition:transform 0.1s}
+#word:active{transform:scale(0.98)}
+#level-tag{display:inline-block;padding:6px 16px;border-radius:20px;font-size:16px;font-weight:bold;background:#3a3aff;color:#fff;margin-bottom:14px}
+#divider{width:55%;height:1px;background:rgba(0,217,255,0.18);margin:12px auto}
+#meaning{font-size:34px;color:#00ff88;margin-bottom:10px;min-height:48px;opacity:0;transition:opacity .35s}
+#sentence-wrap{background:rgba(255,224,130,0.06);border-left:4px solid #ffe082;border-radius:0 10px 10px 0;padding:12px 14px;margin-top:8px;opacity:0;transition:opacity .35s}
+#sentence{font-size:26px;color:#ffe082;font-style:italic;line-height:1.4;font-weight:700}
+#smart-tag{display:none;font-size:14px;color:#ff6b6b;margin-top:6px}
+#dots{display:flex;justify-content:center;margin-top:18px}
+.dot{width:11px;height:11px;border-radius:50%;background:#333;margin:0 6px}
+.dot.active{background:#00d9ff}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;padding:10px;background:#111128;border-top:1px solid #222;gap:8px}
+#controls button{padding:10px 14px;font-size:15px;background:rgba(0,217,255,0.12);color:#00d9ff;border:2px solid rgba(0,217,255,0.24);border-radius:8px;cursor:pointer}
+#pauseBtn{background:rgba(255,159,64,0.12);color:#ff9f40;border-color:#ff9f40}
+.modal-box{background:#16213e;padding:16px;border:2px solid #00d9ff;border-radius:12px;width:90%;max-width:460px;margin:4% auto}
+.modal-section-title{font-size:15px;color:#888;margin-bottom:6px}
+input[type=number],select{padding:8px;border-radius:6px;border:1px solid rgba(0,217,255,0.12);background:#0f3460;color:#00d9ff}
+label{display:block;margin:6px 0;color:#00d9ff}
+#progOuter{height:8px;background:#02202b;border-radius:8px;overflow:hidden;margin-top:14px}
+#progBar{display:block;height:100%;background:linear-gradient(90deg,#00b4d8,#7be2ff);width:0%}
+.small{font-size:13px;color:#9fb0c8}
+.note{font-size:13px;color:#9fb0c8;margin-top:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- Üst çubuk -->
+<div id="topbar">
+  <div id="topbar-left">
+    <span id="counter">1 / 0</span>
+    <button id="settingsBtn" onclick="openSettings()">⚙ AYARLAR</button>
+    <button id="fullscreenToggle" onclick="toggleFullscreen()">⛶</button>
+  </div>
+  <div id="topbar-center" class="small">Tümü</div>
+  <div id="clock">00:00</div>
+</div>
+
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<!-- Kart bölgesi -->
+<div id="card-area">
+  <div id="card">
+    <button id="fav-btn" onclick="toggleFav()">★</button>
+    <span id="daily-badge">☀ GÜNÜN</span>
+
+    <!-- playCurrentAudio() fonksiyonu entegre edildi -->
+    <div id="word" onclick="playCurrentAudio()" title="Dinlemek için tıklayın">YÜKLENİYOR...</div>
+    <div id="level-tag">A2</div>
+    <div id="divider"></div>
+    <div id="meaning">ANLAM</div>
+
+    <div id="sentence-wrap"><div id="sentence">CÜMLE</div></div>
+    <div id="smart-tag">🔁 Tekrar Kelimesi</div>
+  </div>
+
+  <div id="dots"><div class="dot active" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div></div>
+</div>
+
+<!-- Kontroller -->
+<div id="controls">
+  <button onclick="prevCard()">◀ Geri</button>
+  <button id="pauseBtn" onclick="togglePause()">▮▮ Dur</button>
+  <button onclick="markDontKnow()">✘ Bilmiyorum</button>
+  <button onclick="markKnew()">✔ Bildim</button>
+  <button onclick="toggleFavFilter()">★ Fav</button>
+  <button onclick="openDailyModal()">☀ Günün</button>
+  <button onclick="openSearch()">🔍 Ara</button>
+  <button onclick="manualNext()">İleri ▶</button>
+</div>
+
+<!-- Basit Settings Modal (gömülü) -->
+<div id="settingsModal" class="hidden" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:999;">
+  <div class="modal-box">
+    <h2 style="color:#00d9ff">⚙ Ayarlar</h2>
+    <div>
+      <label>Kelime görünme (saniye)</label>
+      <input id="wait1" type="number" value="3" min="0">
+      <label>Anlam görünme (saniye)</label>
+      <input id="wait2" type="number" value="2" min="0">
+      <label>Cümle görünme (saniye)</label>
+      <input id="wait3" type="number" value="4" min="0">
+    </div>
+    <div style="margin-top:10px">
+      <label>Otomatik ses çal</label>
+      <select id="autoAudioSelect"><option value="yes">Evet</option><option value="no" selected>Hayır</option></select>
+    </div>
+    <div style="margin-top:12px">
+      <label>Sıralama</label>
+      <select id="orderSelect"><option value="normal">Sıralı</option><option value="random">Rastgele</option></select>
+    </div>
+    <div style="margin-top:12px">
+      <button style="width:100%;padding:10px" onclick="saveSettings()">✓ Kaydet ve Başlat</button>
+      <button style="width:100%;margin-top:8px;padding:10px" onclick="closeSettings()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Basit search modal (gömülü) -->
+<div id="searchModal" class="hidden" style="position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:998;">
+  <div class="modal-box">
+    <h2 style="color:#00d9ff">🔍 Ara</h2>
+    <input id="searchInput" type="text" placeholder="Fr veya TR yaz..." style="width:100%;padding:8px;margin-bottom:8px" oninput="doSearch()">
+    <div id="searchResults" style="max-height:300px;overflow:auto;background:#0f1a35;padding:6px;border-radius:8px"></div>
+    <div style="margin-top:8px">
+      <button style="width:100%;padding:10px" onclick="closeSearch()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div id="progOuter"><i id="progBar"></i></div>
+<div class="note">Not: Tarayıcılar otomatik ses çalmayı engelleyebilir — ilk oynatma için bir kez butona veya kelimeye tıklaman gerekebilir.</div>
+
+<script>
+/* ========= KELİME LİSTESİ ========= */
+var allWords = [
+  // === A2 SEVİYESİ FİİLLER (1 - 50) ===
+  {fr:"parler",tr:"konuşmak",level:"A2",cat:"Fiiller",tenses:"Présent: je parle, tu parles, il parle | Passé composé: j'ai parlé | Futur proche: je vais parler",sentence:"Je parle français tous les jours pour m'améliorer."},
+  {fr:"manger",tr:"yemek",level:"A2",cat:"Fiiller",tenses:"Présent: je mange, tu manges, il mange | Passé composé: j'ai mangé | Futur proche: je vais manger",sentence:"Nous mangeons ensemble à midi chaque jour."},
+  {fr:"aller",tr:"gitmek",level:"A2",cat:"Fiiller",tenses:"Présent: je vais, tu vas, il va | Passé composé: je suis allé | Futur proche: je vais aller",sentence:"Elle va au marché le samedi matin."},
+  {fr:"venir",tr:"gelmek",level:"A2",cat:"Fiiller",tenses:"Présent: je viens, tu viens, il vient | Passé composé: je suis venu | Futur proche: je vais venir",sentence:"Il vient chez moi ce soir pour dîner."},
+  {fr:"faire",tr:"yapmak",level:"A2",cat:"Fiiller",tenses:"Présent: je fais, tu fais, il fait | Passé composé: j'ai fait | Futur proche: je vais faire",sentence:"Qu'est-ce que tu fais ce week-end?"},
+  {fr:"avoir",tr:"sahip olmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'ai, tu as, il a | Passé composé: j'ai eu | Futur proche: je vais avoir",sentence:"J'ai un rendez-vous important demain matin."},
+  {fr:"être",tr:"olmak",level:"A2",cat:"Fiiller",tenses:"Présent: je suis, tu es, il est | Passé composé: j'ai été | Futur proche: je vais être",sentence:"Elle est très contente de son nouveau travail."},
+  {fr:"pouvoir",tr:"yapabilmek",level:"A2",cat:"Fiiller",tenses:"Présent: je peux, tu peux, il peut | Passé composé: j'ai pu | Futur proche: je vais pouvoir",sentence:"Pouvez-vous m'aider avec cette question?"},
+  {fr:"vouloir",tr:"istemek",level:"A2",cat:"Fiiller",tenses:"Présent: je veux, tu veux, il veut | Passé composé: j'ai voulu | Futur proche: je vais vouloir",sentence:"Je veux apprendre une nouvelle langue cette année."},
+  {fr:"savoir",tr:"bilmek",level:"A2",cat:"Fiiller",tenses:"Présent: je sais, tu sais, il sait | Passé composé: j'ai su | Futur proche: je vais savoir",sentence:"Tu sais où se trouve la gare principale?"},
+  {fr:"prendre",tr:"almak",level:"A2",cat:"Fiiller",tenses:"Présent: je prends, tu prends, il prend | Passé composé: j'ai pris | Futur proche: je vais prendre",sentence:"Je prends le bus pour aller au travail."},
+  {fr:"donner",tr:"vermek",level:"A2",cat:"Fiiller",tenses:"Présent: je donne, tu donnes, il donne | Passé composé: j'ai donné | Futur proche: je vais donner",sentence:"Il m'a donné son numéro de téléphone."},
+  {fr:"trouver",tr:"bulmak",level:"A2",cat:"Fiiller",tenses:"Présent: je trouve, tu trouves, il trouve | Passé composé: j'ai trouvé | Futur proche: je vais trouver",sentence:"J'ai trouvé un appartement près du centre-ville."},
+  {fr:"penser",tr:"düşünmek",level:"A2",cat:"Fiiller",tenses:"Présent: je pense, tu penses, il pense | Passé composé: j'ai pensé | Futur proche: je vais penser",sentence:"Je pense que c'est une bonne idèe."},
+  {fr:"regarder",tr:"bakmak, izlemek",level:"A2",cat:"Fiiller",tenses:"Présent: je regarde, tu regardes, il regarde | Passé composé: j'ai regardé | Futur proche: je vais regarder",sentence:"Nous regardons un film ensemble ce soir."},
+  {fr:"écouter",tr:"dinlemek",level:"A2",cat:"Fiiller",tenses:"Présent: j'écoute, tu écoutes, il écoute | Passé composé: j'ai écouté | Futur proche: je vais écouter",sentence:"J'écoute de la musique quand je fais du sport."},
+  {fr:"lire",tr:"okumak",level:"A2",cat:"Fiiller",tenses:"Présent: je lis, tu lis, il lit | Passé composé: j'ai lu | Futur proche: je vais lire",sentence:"Elle lit un livre intéressant chaque semaine."},
+  {fr:"écrire",tr:"yazmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'écris, tu écris, il écrit | Passé composé: j'ai écrit | Futur proche: je vais écrire",sentence:"J'écris une lettre à mon ami en France."},
+  {fr:"acheter",tr:"satın almak",level:"A2",cat:"Fiiller",tenses:"Présent: j'achète, tu achètes, il achète | Passé composé: j'ai acheté | Futur proche: je vais acheter",sentence:"Elle a acheté une belle robe pour la fête."},
+  {fr:"vendre",tr:"satmak",level:"A2",cat:"Fiiller",tenses:"Présent: je vends, tu vends, il vend | Passé composé: j'ai vendu | Futur proche: je vais vendre",sentence:"Il vend des légumes frais au marché."},
+  {fr:"partir",tr:"ayrılmak, gitmek",level:"A2",cat:"Fiiller",tenses:"Présent: je pars, tu pars, il part | Passé composé: je suis parti | Futur proche: je vais partir",sentence:"Nous partons en vacances la semaine prochaine."},
+  {fr:"arriver",tr:"varmak, gelmek",level:"A2",cat:"Fiiller",tenses:"Présent: j'arrive, tu arrives, il arrive | Passé composé: je suis arrivé | Futur proche: je vais arriver",sentence:"Le train arrive à dix heures du matin."},
+  {fr:"rentrer",tr:"eve dönmek",level:"A2",cat:"Fiiller",tenses:"Présent: je rentre, tu rentres, il rentre | Passé composé: je suis rentré | Futur proche: je vais rentrer",sentence:"Je rentre chez moi après le travail."},
+  {fr:"sortir",tr:"çıkmak",level:"A2",cat:"Fiiller",tenses:"Présent: je sors, tu sors, il s'ort | Passé composé: je suis sorti | Futur proche: je vais sortir",sentence:"On sort ce soir pour fêter son anniversaire."},
+  {fr:"entrer",tr:"girmek",level:"A2",cat:"Fiiller",tenses:"Présent: j'entre, tu entres, il entre | Passé composé: je suis entré | Futur proche: je vais entrer",sentence:"Entrez, s'il vous plaît, la porte est ouverte."},
+  {fr:"monter",tr:"çıkmak, binmek",level:"A2",cat:"Fiiller",tenses:"Présent: je monte, tu montes, il monte | Passé composé: je suis monté | Futur proche: je vais monter",sentence:"Je monte les escaliers pour aller au bureau."},
+  {fr:"descendre",tr:"inmek",level:"A2",cat:"Fiiller",tenses:"Présent: je descends, tu descends, il descend | Passé composé: je suis descendu | Futur proche: je vais descendre",sentence:"Descendez à la prochaine station, s'il vous plaît."},
+  {fr:"habiter",tr:"yaşamak, oturmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'habite, tu habites, il habite | Passé composé: j'ai habité | Futur proche: je vais habiter",sentence:"J'habite dans un appartement au centre-ville."},
+  {fr:"travailler",tr:"çalışmak",level:"A2",cat:"Fiiller",tenses:"Présent: je travaille, tu travaille, il travaille | Passé composé: j'ai travaillé | Futur proche: je vais travailler",sentence:"Elle travaille dans une grande entreprise."},
+  {fr:"étudier",tr:"çalışmak, öğrenmek",level:"A2",cat:"Fiiller",tenses:"Présent: j'étudie, tu etudies, il étudie | Passé composé: j'ai étudié | Futur proche: je vais étudier",sentence:"Il étudie le français depuis deux ans."},
+  {fr:"apprendre",tr:"öğrenmek",level:"A2",cat:"Fiiller",tenses:"Présent: j'apprends, tu apprends, il apprend | Passé composé: j'ai appris | Futur proche: je vais apprendre",sentence:"J'apprends à cuisiner des plats français."},
+  {fr:"comprendre",tr:"anlamak",level:"A2",cat:"Fiiller",tenses:"Présent: je comprends, tu comprends, il comprend | Passé composé: j'ai compris | Futur proche: je vais comprendre",sentence:"Je ne comprends pas cette phrase, pouvez-vous expliquer?"},
+  {fr:"répondre",tr:"cevap vermek",level:"A2",cat:"Fiiller",tenses:"Présent: je réponds, tu réponds, il répond | Passé composé: j'ai répondu | Futur proche: je vais répondre",sentence:"Il a répondu à toutes mes questions."},
+  {fr:"demander",tr:"sormak, istemek",level:"A2",cat:"Fiiller",tenses:"Présent: je demande, tu demandes, il demande | Passé composé: j'ai demandé | Futur proche: je vais demander",sentence:"Je lui ai demandé son avis sur ce projet."},
+  {fr:"aimer",tr:"sevmek",level:"A2",cat:"Fiiller",tenses:"Présent: j'aime, tu aimes, il aime | Passé composé: j'ai aimé | Futur proche: je vais aimer",sentence:"J'aime beaucoup la cuisine italienne."},
+  {fr:"préférer",tr:"tercih etmek",level:"A2",cat:"Fiiller",tenses:"Présent: je préfère, tu préfères, il préfère | Passé composé: j'ai préféré | Futur proche: je vais préférer",sentence:"Je préfère le café au thé le matin."},
+  {fr:"choisir",tr:"seçmek",level:"A2",cat:"Fiiller",tenses:"Présent: je choisis, tu choisis, il choisit | Passé composé: j'ai choisi | Futur proche: je vais choisir",sentence:"Elle a choisi une belle destination pour ses vacances."},
+  {fr:"finir",tr:"bitirmek",level:"A2",cat:"Fiiller",tenses:"Présent: je finis, tu finis, il finit | Passé composé: j'ai fini | Futur proche: je vais finir",sentence:"J'ai fini mon travail antes midi."},
+  {fr:"commencer",tr:"başlamak",level:"A2",cat:"Fiiller",tenses:"Présent: je commence, tu commences, il commence | Passé composé: j'ai commencé | Futur proche: je vais commencer",sentence:"Le cours commence à neuf heures du matin."},
+  {fr:"continuer",tr:"devam etmek",level:"A2",cat:"Fiiller",tenses:"Présent: je continue, tu continues, il continue | Passé composé: j'ai continué | Futur proche: je vais continuer",sentence:"Continuez tout droit jusqu'au feu rouge."},
+  {fr:"arrêter",tr:"durdurmak, bırakmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'arrête, tu arrêtes, il arrête | Passé composé: j'ai arrêté | Futur proche: je vais arrêter",sentence:"Il a arrêté de fumer il y a six mois."},
+  {fr:"ouvrir",tr:"açmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'ouvre, tu ouvres, il ouvre | Passé composé: j'ai ouvert | Futur proche: je vais ouvrir",sentence:"Ouvre la fenêtre, il fait trop chaud ici."},
+  {fr:"fermer",tr:"kapatmak",level:"A2",cat:"Fiiller",tenses:"Présent: je ferme, tu fermes, il ferme | Passé composé: j'ai fermé | Futur proche: je vais fermer",sentence:"N'oublie pas de fermer la porte à clé."},
+  {fr:"mettre",tr:"koymak, giymek",level:"A2",cat:"Fiiller",tenses:"Présent: je mets, tu mets, il met | Passé composé: j'ai mis | Futur proche: je vais mettre",sentence:"Mets ton manteau, il fait froid dehors."},
+  {fr:"porter",tr:"taşımak, giymek",level:"A2",cat:"Fiiller",tenses:"Présent: je porte, tu portes, il porte | Passé composé: j'ai porté | Futur proche: je vais porter",sentence:"Elle porte une robe bleue aujourd'hui."},
+  {fr:"appeler",tr:"aramak, çağırmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'appelle, tu appelles, il appelle | Passé composé: j'ai appelé | Futur proche: je vais appeler",sentence:"Je t'appelle ce soir pour confirmer le rendez-vous."},
+  {fr:"cherche",tr:"aramak",level:"A2",cat:"Fiiller",tenses:"Présent: je cherche, tu cherches, il cherche | Passé composé: j'ai cherché | Futur proche: je vais chercher",sentence:"Je cherche un bon restaurant dans ce quartier."},
+  {fr:"montrer",tr:"göstermek",level:"A2",cat:"Fiiller",tenses:"Présent: je montre, tu montes, il montre | Passé composé: j'ai montré | Futur proche: je vais monter",sentence:"Montre-moi comment utiliser cette application."},
+  {fr:"expliquer",tr:"açıklamak",level:"A2",cat:"Fiiller",tenses:"Présent: j'explique, tu expliques, il explique | Passé composé: j'ai expliqué | Futur proche: je vais expliquer",sentence:"Le professeur explique la grammaire claramente."},
+  {fr:"utiliser",tr:"kullanmak",level:"A2",cat:"Fiiller",tenses:"Présent: j'utilise, tu utilises, il utilise | Passé composé: j'ai utilisé | Futur proche: je vais utiliser",sentence:"J'utilise mon téléphone pour tout organiser."},
+
+  // === A2 SEVİYESİ İSİMLER (51 - 108) ===
+  {fr:"la maison",tr:"ev",level:"A2",cat:"Isimler",tenses:"",sentence:"Ma maison est petite mais très confortable."},
+  {fr:"l'appartement",tr:"daire",level:"A2",cat:"Isimler",tenses:"",sentence:"Ils habitent dans un appartement au troisième étage."},
+  {fr:"la chambre",tr:"oda, yatak odası",level:"A2",cat:"Isimler",tenses:"",sentence:"Ma chambre est bien rangée et lumineuse."},
+  {fr:"la cuisine",tr:"mutfak",level:"A2",cat:"Isimler",tenses:"",sentence:"La cuisine est équipée de tous les appareils modernes."},
+  {fr:"le salon",tr:"oturma odası",level:"A2",cat:"Isimler",tenses:"",sentence:"Nous regardons la télévision dans le salon."},
+  {fr:"la salle de bain",tr:"banyo",level:"A2",cat:"Isimler",tenses:"",sentence:"La salle de bain est propre et bien éclairée."},
+  {fr:"le jardin",tr:"bahçe",level:"A2",cat:"Isimler",tenses:"",sentence:"Nous avons un grand jardin avec des fleurs."},
+  {fr:"la rue",tr:"sokak",level:"A2",cat:"Isimler",tenses:"",sentence:"La rue est très animée le week-end."},
+  {fr:"le quartier",tr:"mahalle",level:"A2",cat:"Isimler",tenses:"",sentence:"J'aime mon quartier, il est calme et agréable."},
+  {fr:"la ville",tr:"şehir",level:"A2",cat:"Isimler",tenses:"",sentence:"Paris est une ville magnifique et culturelle."},
+  {fr:"le village",tr:"köy",level:"A2",cat:"Isimler",tenses:"",sentence:"Elle vient d'un petit village en Bretagne."},
+  {fr:"le pays",tr:"ülke",level:"A2",cat:"Isimler",tenses:"",sentence:"La France est un pays riche en histoire."},
+  {fr:"le travail",tr:"iş",level:"A2",cat:"Isimler",tenses:"",sentence:"Mon travail est intéressant mais parfois stressant."},
+  {fr:"le bureau",tr:"ofis, masa",level:"A2",cat:"Isimler",tenses:"",sentence:"Mon bureau est au deuxième étage de l'immeuble."},
+  {fr:"l'école",tr:"okul",level:"A2",cat:"Isimler",tenses:"",sentence:"Les enfants vont à l'école tous les matins."},
+  {fr:"l'université",tr:"üniversite",level:"A2",cat:"Isimler",tenses:"",sentence:"Elle étudie la médecine à l'université."},
+  {fr:"le magasin",tr:"mağaza",level:"A2",cat:"Isimler",tenses:"",sentence:"Ce magasin vend des vêtements de qualité."},
+  {fr:"le marché",tr:"pazar",level:"A2",cat:"Isimler",tenses:"",sentence:"Je vais au marché chaque samedi matin."},
+  {fr:"le restaurant",tr:"restoran",level:"A2",cat:"Isimler",tenses:"",sentence:"Ce restaurant propose une cuisine française traditionnelle."},
+  {fr:"le café",tr:"kafe, kahve",level:"A2",cat:"Isimler",tenses:"",sentence:"On se retrouve au café à dix heures."},
+  {fr:"l'hôtel",tr:"otel",level:"A2",cat:"Isimler",tenses:"",sentence:"Nous avons réservé une chambre dans un hôtel confortable."},
+  {fr:"la gare",tr:"tren istasyonu",level:"A2",cat:"Isimler",tenses:"",sentence:"La gare est à dix minutes à pied d'ici."},
+  {fr:"l'aéroport",tr:"havalimanı",level:"A2",cat:"Isimler",tenses:"",sentence:"L'aéroport est situé à trente kilomètres de la ville."},
+  {fr:"le train",tr:"tren",level:"A2",cat:"Isimler",tenses:"",sentence:"Le train pour Lyon part dans vingt minutes."},
+  {fr:"le bus",tr:"otobüs",level:"A2",cat:"Isimler",tenses:"",sentence:"Je prends le bus numéro douze pour aller au centre."},
+  {fr:"la voiture",tr:"araba",level:"A2",cat:"Isimler",tenses:"",sentence:"Sa voiture est neuve et très économique."},
+  {fr:"le vélo",tr:"bisiklet",level:"A2",cat:"Isimler",tenses:"",sentence:"Je vais au travail à vélo quand il fait beau."},
+  {fr:"l'argent",tr:"para",level:"A2",cat:"Isimler",tenses:"",sentence:"Je n'ai pas assez d'argent pour acheter ce livre."},
+  {fr:"le prix",tr:"fiyat",level:"A2",cat:"Isimler",tenses:"",sentence:"Le prix de ce produit est très raisonnable."},
+  {fr:"la famille",tr:"aile",level:"A2",cat:"Isimler",tenses:"",sentence:"Ma famille habite dans le sud de la France."},
+  {fr:"l'ami / l'amie",tr:"arkadaş",level:"A2",cat:"Isimler",tenses:"",sentence:"Mon ami m'a invité à son anniversaire."},
+  {fr:"le voisin",tr:"komşu",level:"A2",cat:"Isimler",tenses:"",sentence:"Mon voisin est très sympathique et serviable."},
+  {fr:"le médecin",tr:"doktor",level:"A2",cat:"Isimler",tenses:"",sentence:"Je dois voir le médecin demain matin."},
+  {fr:"le professeur",tr:"öğretmen",level:"A2",cat:"Isimler",tenses:"",sentence:"Notre professeur explique très bien la grammaire."},
+  {fr:"l'étudiant",tr:"öğrenci",level:"A2",cat:"Isimler",tenses:"",sentence:"Les étudiants préparent leurs examens."},
+  {fr:"le temps",tr:"zaman, hava",level:"A2",cat:"Isimler",tenses:"",sentence:"Je n'ai pas le temps de déjeuner aujourd'hui."},
+  {fr:"la semaine",tr:"hafta",level:"A2",cat:"Isimler",tenses:"",sentence:"La semaine prochaine, je pars en voyage."},
+  {fr:"le mois",tr:"ay",level:"A2",cat:"Isimler",tenses:"",sentence:"Ce mois-ci, j'ai beaucoup de travail."},
+  {fr:"l'année",tr:"yıl",level:"A2",cat:"Isimler",tenses:"",sentence:"Cette année, je veux apprendre une nouvelle langue."},
+  {fr:"le matin",tr:"sabah",level:"A2",cat:"Isimler",tenses:"",sentence:"Je me lève tôt le matin pour faire du sport."},
+  {fr:"le soir",tr:"akşam",level:"A2",cat:"Isimler",tenses:"",sentence:"Le soir, je lis un livre avant de dormir."},
+  {fr:"la nuit",tr:"gece",level:"A2",cat:"Isimler",tenses:"",sentence:"La nuit, il fait très froid en hiver."},
+  {fr:"le repas",tr:"yemek",level:"A2",cat:"Isimler",tenses:"",sentence:"Le repas en famille est un moment important."},
+  {fr:"le petit-déjeuner",tr:"kahvaltı",level:"A2",cat:"Isimler",tenses:"",sentence:"Je prends mon petit-déjeuner à sept heures."},
+  {fr:"le déjeuner",tr:"öğle yemeği",level:"A2",cat:"Isimler",tenses:"",sentence:"Nous déjeunons ensemble à la cantine."},
+  {fr:"le dîner",tr:"akşam yemeği",level:"A2",cat:"Isimler",tenses:"",sentence:"Le dîner est servi à vingt heures."},
+  {fr:"le pain",tr:"ekmek",level:"A2",cat:"Isimler",tenses:"",sentence:"J'achète du pain frais à la boulangerie."},
+  {fr:"le fromage",tr:"peynir",level:"A2",cat:"Isimler",tenses:"",sentence:"La France est connue pour ses fromages variés."},
+  {fr:"le vin",tr:"şarap",level:"A2",cat:"Isimler",tenses:"",sentence:"Ce vin rouge est excellent avec ce plat."},
+  {fr:"l'eau",tr:"su",level:"A2",cat:"Isimler",tenses:"",sentence:"Buvez beaucoup d'eau chaque jour."},
+  {fr:"le livre",tr:"kitap",level:"A2",cat:"Isimler",tenses:"",sentence:"Ce livre est très intéressant et bien écrit."},
+  {fr:"le téléphone",tr:"telefon",level:"A2",cat:"Isimler",tenses:"",sentence:"Mon téléphone est tombé en panne ce matin."},
+  {fr:"l'ordinateur",tr:"bilgisayar",level:"A2",cat:"Isimler",tenses:"",sentence:"J'utilise mon ordinateur pour travailler à domicile."},
+  {fr:"la lettre",tr:"mektup",level:"A2",cat:"Isimler",tenses:"",sentence:"J'ai reçu une lettre de mon ami en Espagne."},
+  {fr:"le problème",tr:"sorun",level:"A2",cat:"Isimler",tenses:"",sentence:"Nous avons résolu le problème ensemble."},
+  {fr:"la question",tr:"soru",level:"A2",cat:"Isimler",tenses:"",sentence:"Avez-vous des questions sur ce sujet?"},
+  {fr:"la réponse",tr:"cevap",level:"A2",cat:"Isimler",tenses:"",sentence:"Sa réponse était claire et précise."},
+  {fr:"l'idée",tr:"fikir",level:"A2",cat:"Isimler",tenses:"",sentence:"C'est une excellente idée pour améliorer le projet."},
+
+  // === A2 SEVİYESİ SIFATLAR (109 - 133) ===
+  {fr:"grand / grande",tr:"büyük",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ils habitent dans une grande maison à la campagne."},
+  {fr:"petit / petite",tr:"küçük",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Elle a un petit chien très mignon."},
+  {fr:"beau / belle",tr:"güzel",level:"A2",cat:"Sifatlar",tenses:"",sentence:"C'est une belle journée pour se promener."},
+  {fr:"bon / bonne",tr:"iyi",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ce restaurant propose de bons plats traditionnels."},
+  {fr:"mauvais / mauvaise",tr:"kötü",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Le temps est mauvais aujourd'hui, il pleut beaucoup."},
+  {fr:"nouveau / nouvelle",tr:"yeni",level:"A2",cat:"Sifatlar",tenses:"",sentence:"J'ai acheté un nouveau téléphone la semaine dernière."},
+  {fr:"vieux / vieille",tr:"eski, yaşlı",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ce vieux bâtiment a beaucoup de charme."},
+  {fr:"jeune",tr:"genç",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Elle est jeune mais très compétente dans son travail."},
+  {fr:"heureux / heureuse",tr:"mutlu",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Je suis très heureux de te revoir après si longtemps."},
+  {fr:"triste",tr:"üzgün",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Il est triste parce qu'il a perdu son emploi."},
+  {fr:"fatigué / fatiguée",tr:"yorgun",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Je suis très fatigué après cette longue journée."},
+  {fr:"occupé / occupée",tr:"meşgul",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Je suis occupé ce soir, on se voit demain?"},
+  {fr:"libre",tr:"serbest, özgür",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Je suis libre ce week-end, on peut se retrouver."},
+  {fr:"facile",tr:"kolay",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Cet exercice est facile pour les débutants."},
+  {fr:"difficile",tr:"zor",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ce problème est difficile à résoudre seul."},
+  {fr:"intéressant / intéressante",tr:"ilginç",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ce film est très intéressant et bien réalisé."},
+  {fr:"ennuyeux / ennuyeuse",tr:"sıkıcı",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Ce cours est un peu ennuyeux aujourd'hui."},
+  {fr:"sympa / sympathique",tr:"sempatik",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Mon nouveau collègue est très sympa et serviable."},
+  {fr:"gentil / gentille",tr:"nazik, iyi kalpli",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Elle est très gentille avec tout le monde."},
+  {fr:"chaud / chaude",tr:"sıcak",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Il fait chaud en été dans le sud de la France."},
+  {fr:"froid / froide",tr:"soğuk",level:"A2",cat:"Sifatlar",tenses:"",sentence:"L'eau est froide, je ne veux pas nager."},
+  {fr:"propre",tr:"temiz",level:"A2",cat:"Sifatlar",tenses:"",sentence:"La cuisine est propre et bien organisée."},
+  {fr:"sale",tr:"kirli",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Mes chaussures sont sales après la promenade."},
+  {fr:"rapide",tr:"hızlı",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Le TGV est un train très rapide en France."},
+  {fr:"lent / lente",tr:"yavaş",level:"A2",cat:"Sifatlar",tenses:"",sentence:"Internet est lent ici, je ne peux pas travailler."},
+
+  // === A2 SEVİYESİ İFADELER (134 - 153) ===
+  {fr:"Bonjour!",tr:"Merhaba! (gündüz)",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Bonjour! Comment allez-vous aujourd'hui?"},
+  {fr:"Bonsoir!",tr:"İyi akşamlar!",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Bonsoir! Bienvenue dans notre restaurant."},
+  {fr:"Au revoir!",tr:"Hoşça kalın!",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Au revoir! À bientôt j'espère."},
+  {fr:"S'il vous plaît",tr:"Lütfen (resmi)",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Un café, s'il vous plaît."},
+  {fr:"Merci beaucoup",tr:"Çok teşekkürler",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Merci beaucoup pour votre aide précieuse."},
+  {fr:"De rien",tr:"Rica ederim",level:"A2",cat:"Ifadeler",tenses:"",sentence:"De rien, c'est avec plaisir que je vous aide."},
+  {fr:"Excusez-moi",tr:"Özür dilerim (resmi)",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Excusez-moi, pouvez-vous répéter s'il vous plaît?"},
+  {fr:"Je ne comprends pas",tr:"Anlamıyorum",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Je ne comprends pas cette règle de grammaire."},
+  {fr:"Pouvez-vous répéter?",tr:"Tekrar edebilir misiniz?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Pouvez-vous répéter plus lentement, s'il vous plaît?"},
+  {fr:"Comment dit-on...?",tr:"...nasıl denir?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Comment dit-on 'merci' en japonais?"},
+  {fr:"Qu'est-ce que c'est?",tr:"Bu nedir?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Qu'est-ce que c'est que ce bruit dehors?"},
+  {fr:"C'est combien?",tr:"Bu kaç para?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"C'est combien pour deux billets de train?"},
+  {fr:"Où est...?",tr:"...nerede?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Où est la station de métro la plus proche?"},
+  {fr:"Je voudrais...",tr:"...istiyorum",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Je voudrais réserver une table pour deux personnes."},
+  {fr:"Il y a...",tr:"...var",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Il y a un bon restaurant près d'ici."},
+  {fr:"Ça va?",tr:"Nasılsın?",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Ça va? Tu as l'air fatigué aujourd'hui."},
+  {fr:"Ça va bien",tr:"İyiyim",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Ça va bien, merci. Et toi, comment tu vas?"},
+  {fr:"Pas de problème",tr:"Sorun değil",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Pas de problème, je peux t'aider avec ça."},
+  {fr:"Bien sûr",tr:"Tabii ki",level:"A2",cat:"Ifadeler",tenses:"",sentence:"Bien sûr, je suis disponible demain matin."},
+  {fr:"D'accord",tr:"Tamam",level:"A2",cat:"Ifadeler",tenses:"",sentence:"D'accord, on se retrouve à midi devant le café."},
+
+  // === B1 SEVİYESİ FİİLLER (154 - 191) ===
+  {fr:"se lever",tr:"kalkmak",level:"B1",cat:"Fiiller",tenses:"Présent: je me lève, tu te lèves | Passé composé: je me suis levé | Futur proche: je vais me lever",sentence:"Je me lève à six heures chaque matin."},
+  {fr:"se coucher",tr:"yatmak",level:"B1",cat:"Fiiller",tenses:"Présent: je me couche, tu te couches | Passé composé: je me suis couché | Futur proche: je vais me coucher",sentence:"Je me couche tôt quand j'ai du travail le lendemain."},
+  {fr:"se souvenir",tr:"hatırlamak",level:"B1",cat:"Fiiller",tenses:"Présent: je me souviens, tu te souviens | Passé composé: je me suis souvenu | Futur proche: je vais me souvenir",sentence:"Je me souviens de notre première rencontre."},
+  {fr:"s'inquiéter",tr:"endişelenmek",level:"B1",cat:"Fiiller",tenses:"Présent: je m'inquiète, tu t'inquiètes | Passé composé: je me suis inquiété | Futur proche: je vais m'inquiéter",sentence:"Ne t'inquiète pas, tout va bien se passer."},
+  {fr:"se sentir",tr:"hissetmek",level:"B1",cat:"Fiiller",tenses:"Présent: je me sens, tu te sens | Passé composé: je me suis senti | Futur proche: je vais me sentir",sentence:"Je me sens beaucoup mieux après cette bonne nuit."},
+  {fr:"se passer",tr:"olmak, geçmek",level:"B1",cat:"Fiiller",tenses:"Présent: ça se passe | Passé composé: ça s'est passé | Futur proche: ça va se passer",sentence:"Qu'est-ce qui s'est passé hier soir?"},
+  {fr:"se rendre compte",tr:"fark etmek",level:"B1",cat:"Fiiller",tenses:"Présent: je me rends compte | Passé composé: je me suis rendu compte | Futur proche: je vais me rendre compte",sentence:"Je me rends compte que j'ai fait une erreur."},
+  {fr:"permettre",tr:"izin vermek",level:"B1",cat:"Fiiller",tenses:"Présent: je permets, tu permets | Passé composé: j'ai permis | Futur proche: je vais permettre",sentence:"Cette bourse me permet de continuer mes études."},
+  {fr:"proposer",tr:"önermek",level:"B1",cat:"Fiiller",tenses:"Présent: je propose, tu proposes | Passé composé: j'ai proposé | Futur proche: je vais proposer",sentence:"Je vous propose une solution à ce problème."},
+  {fr:"accepter",tr:"kabul etmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'accepte, tu acceptes | Passé composé: j'ai accepté | Futur proche: je vais accepter",sentence:"Elle a accepté l'invitation avec plaisir."},
+  {fr:"refuser",tr:"reddetmek",level:"B1",cat:"Fiiller",tenses:"Présent: je refuse, tu refuses | Passé composé: j'ai refusé | Futur proche: je vais refuser",sentence:"Il a refusé l'offre d'emploi car le salaire était trop bas."},
+  {fr:"décider",tr:"karar vermek",level:"B1",cat:"Fiiller",tenses:"Présent: je décide, tu decides | Passé composé: j'ai décidé | Futur proche: je vais décider",sentence:"Nous avons décidé de partir en vacances en Italie."},
+  {fr:"essayer",tr:"denemek",level:"B1",cat:"Fiiller",tenses:"Présent: j'essaie, tu essaies | Passé composé: j'ai essayé | Futur proche: je vais essayer",sentence:"J'essaie de parler français chaque jour."},
+  {fr:"réussir",tr:"başarmak",level:"B1",cat:"Fiiller",tenses:"Présent: je réussis, tu réussis | Passé composé: j'ai réussi | Futur proche: je vais réussir",sentence:"Elle a réussi son examen avec une très bonne note."},
+  {fr:"échouer",tr:"başarısız olmak",level:"B1",cat:"Fiiller",tenses:"Présent: j'échoue, tu échoues | Passé composé: j'ai échoué | Futur proche: je vais échouer",sentence:"Il a échoué à l'examen mais il va recommencer."},
+  {fr:"améliorer",tr:"geliştirmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'améliore, tu améliores | Passé composé: j'ai amélioré | Futur proche: je vais améliorer",sentence:"Je veux améliorer mon niveau de français."},
+  {fr:"changer",tr:"değiştirmek",level:"B1",cat:"Fiiller",tenses:"Présent: je change, tu changes | Passé composé: j'ai changé | Futur proche: je vais changer",sentence:"Il a changé de travail pour avoir un meilleur salaire."},
+  {fr:"développer",tr:"geliştirmek",level:"B1",cat:"Fiiller",tenses:"Présent: je développe, tu développes | Passé composé: j'ai développé | Futur proche: je vais développer",sentence:"Cette entreprise développe de nouvelles technologies."},
+  {fr:"créer",tr:"yaratmak",level:"B1",cat:"Fiiller",tenses:"Présent: je crée, tu crées | Passé composé: j'ai créé | Futur proche: je vais créer",sentence:"Elle a créé sa propre entreprise à trente ans."},
+  {fr:"organiser",tr:"organize etmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'organise, tu organises | Passé composé: j'ai organisé | Futur proche: je vais organiser",sentence:"Nous organisons une fête pour son anniversaire."},
+  {fr:"participer",tr:"katılmak",level:"B1",cat:"Fiiller",tenses:"Présent: je participe, tu participes | Passé composé: j'ai participé | Futur proche: je vais participer",sentence:"J'ai participé à un concours de cuisine."},
+  {fr:"voyager",tr:"seyahat etmek",level:"B1",cat:"Fiiller",tenses:"Présent: je voyage, tu voyages | Passé composé: j'ai voyagé | Futur proche: je vais voyager",sentence:"J'aime voyager et découvrir de nouvelles cultures."},
+  {fr:"rencontrer",tr:"tanışmak, karşılaşmak",level:"B1",cat:"Fiiller",tenses:"Présent: je rencontre, tu rencontres | Passé composé: j'ai rencontré | Futur proche: je vais rencontrer",sentence:"J'ai rencontré des gens intéressants lors de ce voyage."},
+  {fr:"partager",tr:"paylaşmak",level:"B1",cat:"Fiiller",tenses:"Présent: je partage, tu partages | Passé composé: j'ai partagé | Futur proche: je vais partager",sentence:"Nous partageons les tâches ménagères équitablement."},
+  {fr:"aider",tr:"yardım etmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'aide, tu aides | Passé composé: j'ai aidé | Futur proche: je vais aider",sentence:"Il aide toujours ses collègues quand ils ont des difficultés."},
+  {fr:"protéger",tr:"korumak",level:"B1",cat:"Fiiller",tenses:"Présent: je protège, tu protèges | Passé composé: j'ai protégé | Futur proche: je vais protéger",sentence:"Nous devons protéger l'environnement pour les générations futures."},
+  {fr:"respecter",tr:"saygı göstermek",level:"B1",cat:"Fiiller",tenses:"Présent: je respecte, tu respectes | Passé composé: j'ai respecté | Futur proche: je vais respecter",sentence:"Il faut respecter les règles de la société."},
+  {fr:"critiquer",tr:"eleştirmek",level:"B1",cat:"Fiiller",tenses:"Présent: je critique, tu critiques, il critique | Passé composé: j'ai critiqué | Futur proche: je vais critiquer",sentence:"Il ne faut pas critiquer sans proposer de solutions."},
+  {fr:"discuter",tr:"tartışmak",level:"B1",cat:"Fiiller",tenses:"Présent: je discute, tu discutes | Passé composé: j'ai discuté | Futur proche: je vais discuter",sentence:"Nous avons discuté de ce problème pendant une heure."},
+  {fr:"convaincre",tr:"ikna etmek",level:"B1",cat:"Fiiller",tenses:"Présent: je convaincs, tu convaincs | Passé composé: j'ai convaincu | Futur proche: je vais convaincre",sentence:"Il a réussi à convaincre son patron de changer de stratégie."},
+  {fr:"trahir",tr:"hıyanet etmek",level:"B1",cat:"Fiiller",tenses:"Présent: je trahis, tu trahis, il trahit | Passé composé: j'ai trahi | Futur proche: je vais trahir",sentence:"Il ne faut jamais trahir ses amis."},
+  {fr:"décevoir",tr:"hayal kırıklığına uğratmak",level:"B1",cat:"Fiiller",tenses:"Présent: je déçois, tu déçois, il déçoit | Passé composé: j'ai déçu | Futur proche: je vais décevoir",sentence:"Je ne veux pas te décevoir."},
+  {fr:"inspirer",tr:"ilham vermek",level:"B1",cat:"Fiiller",tenses:"Présent: j'inspire, tu inspires, il inspire | Passé composé: j'ai inspiré | Futur proche: je vais inspirer",sentence:"Cette œuvre inspire beaucoup d'artistes."},
+  {fr:"motiver",tr:"motive etmek",level:"B1",cat:"Fiiller",tenses:"Présent: je motive, tu motives, il motive | Passé composé: j'ai motivé | Futur proche: je vais motiver",sentence:"Il faut motiver les élèves avant l’examen."},
+  {fr:"encourager",tr:"cesaretlendirmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'encourage, tu encourages, il encourage | Passé composé: j'ai encouragé | Futur proche: je vais encourager",sentence:"Les parents doivent encourager leurs enfants."},
+  {fr:"apprécier",tr:"takdir etmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'apprécie, tu apprécies, il apprécie | Passé composé: j'ai apprécié | Futur proche: je vais apprécier",sentence:"J’apprécie beaucoup ton travail."},
+  {fr:"ignorer",tr:"göz ardı etmek",level:"B1",cat:"Fiiller",tenses:"Présent: j'ignore, tu ignores, il ignore | Passé composé: j'ai ignoré | Futur proche: je vais ignorer",sentence:"Ignorer les problèmes ne les résout pas."},
+  {fr:"supporter",tr:"dayanmak",level:"B1",cat:"Fiiller",tenses:"Présent: je supporte, tu supportes, il supporte | Passé composé: j'ai supporté | Futur proche: je vais supporter",sentence:"Je ne peux plus supporter ce bruit."},
+
+  // === B1 SEVİYESİ İSİMLER (192 - 245) ===
+  {fr:"la santé",tr:"sağlık",level:"B1",cat:"Isimler",tenses:"",sentence:"La santé est la chose la plus importante dans la vie."},
+  {fr:"la maladie",tr:"hastalık",level:"B1",cat:"Isimler",tenses:"",sentence:"Il a été absent à cause d'une maladie grave."},
+  {fr:"le médicament",tr:"ilaç",level:"B1",cat:"Isimler",tenses:"",sentence:"Le médecin lui a prescrit des médicaments."},
+  {fr:"l'hôpital",tr:"hastane",level:"B1",cat:"Isimler",tenses:"",sentence:"Elle a passé trois jours à l'hôpital."},
+  {fr:"l'environnement",tr:"çevre",level:"B1",cat:"Isimler",tenses:"",sentence:"Nous devons prendre soin de l'environnement."},
+  {fr:"la pollution",tr:"kirlilik",level:"B1",cat:"Isimler",tenses:"",sentence:"La pollution de l'air est un problème majeur."},
+  {fr:"le réchauffement climatique",tr:"küresel ısınma",level:"B1",cat:"Isimler",tenses:"",sentence:"Le réchauffement climatique menace notre planète."},
+  {fr:"l'énergie",tr:"enerji",level:"B1",cat:"Isimler",tenses:"",sentence:"Les énergies renouvelables sont l'avenir."},
+  {fr:"la société",tr:"toplum",level:"B1",cat:"Isimler",tenses:"",sentence:"La société doit s'adapter aux nouvelles technologies."},
+  {fr:"le gouvernement",tr:"hükümet",level:"B1",cat:"Isimler",tenses:"",sentence:"Le gouvernement a annoncé de nouvelles mesures."},
+  {fr:"la loi",tr:"yasa",level:"B1",cat:"Isimler",tenses:"",sentence:"Cette loi protège les droits des travailleurs."},
+  {fr:"le droit",tr:"hak, hukuk",level:"B1",cat:"Isimler",tenses:"",sentence:"Chaque citoyen a le droit de voter."},
+  {fr:"la liberté",tr:"özgürlük",level:"B1",cat:"Isimler",tenses:"",sentence:"La liberté d'expression is un droit fondamental."},
+  {fr:"l'égalité",tr:"eşitlik",level:"B1",cat:"Isimler",tenses:"",sentence:"L'égalité entre les hommes et les femmes est essentielle."},
+  {fr:"la culture",tr:"kültür",level:"B1",cat:"Isimler",tenses:"",sentence:"La culture française est riche et diversifiée."},
+  {fr:"l'art",tr:"sanat",level:"B1",cat:"Isimler",tenses:"",sentence:"L'art permet d'exprimer des émotions profondes."},
+  {fr:"la musique",tr:"müzik",level:"B1",cat:"Isimler",tenses:"",sentence:"La musique adoucit les mœurs, dit-on."},
+  {fr:"le cinéma",tr:"sinema",level:"B1",cat:"Isimler",tenses:"",sentence:"Le cinéma français est reconnu dans le monde entier."},
+  {fr:"la littérature",tr:"edebiyat",level:"B1",cat:"Isimler",tenses:"",sentence:"La littérature française a produit de grands auteurs."},
+  {fr:"l'histoire",tr:"tarih",level:"B1",cat:"Isimler",tenses:"",sentence:"L'histoire de France est fascinante et complexe."},
+  {fr:"la science",tr:"bilim",level:"B1",cat:"Isimler",tenses:"",sentence:"La science progresse très rapidement de nos jours."},
+  {fr:"la technologie",tr:"teknoloji",level:"B1",cat:"Isimler",tenses:"",sentence:"La technologie transforme notre façon de vivre."},
+  {fr:"l'économie",tr:"ekonomi",level:"B1",cat:"Isimler",tenses:"",sentence:"L'économie mondiale est en pleine transformation."},
+  {fr:"le commerce",tr:"ticaret",level:"B1",cat:"Isimler",tenses:"",sentence:"Le commerce international est très important."},
+  {fr:"l'emploi",tr:"istihdam, iş",level:"B1",cat:"Isimler",tenses:"",sentence:"Le taux d'emploi a augmenté cette année."},
+  {fr:"le chômage",tr:"işsizlik",level:"B1",cat:"Isimler",tenses:"",sentence:"Le chômage est un problem social important."},
+  {fr:"le salaire",tr:"maaş",level:"B1",cat:"Isimler",tenses:"",sentence:"Son salaire a augmenté après sa promotion."},
+  {fr:"la formation",tr:"eğitim, kurs",level:"B1",cat:"Isimler",tenses:"",sentence:"Il suit une formation professionnelle en informatique."},
+  {fr:"le diplôme",tr:"diploma",level:"B1",cat:"Isimler",tenses:"",sentence:"Elle a obtenu son diplôme avec mention."},
+  {fr:"la compétence",tr:"yetenek, beceri",level:"B1",cat:"Isimler",tenses:"",sentence:"Ses compétences en langues sont impressionnantes."},
+  {fr:"l'expérience",tr:"deneyim",level:"B1",cat:"Isimler",tenses:"",sentence:"Il a beaucoup d'expérience dans ce domaine."},
+  {fr:"le projet",tr:"proje",level:"B1",cat:"Isimler",tenses:"",sentence:"Notre projet sera terminé dans deux semaines."},
+  {fr:"la réunion",tr:"toplantı",level:"B1",cat:"Isimler",tenses:"",sentence:"La réunion commence à quatorze heures."},
+  {fr:"le résultat",tr:"sonuç",level:"B1",cat:"Isimler",tenses:"",sentence:"Les résultats de l'examen seront publiés demain."},
+  {fr:"l'objectif",tr:"hedef",level:"B1",cat:"Isimler",tenses:"",sentence:"Mon objectif est de parler couramment français."},
+  {fr:"la solution",tr:"çözüm",level:"B1",cat:"Isimler",tenses:"",sentence:"Nous cherchons une solution à ce problème."},
+  {fr:"le défi",tr:"meydan okuma, zorluk",level:"B1",cat:"Isimler",tenses:"",sentence:"Apprendre une nouvelle langue est un vrai défi."},
+  {fr:"l'avenir",tr:"gelecek",level:"B1",cat:"Isimler",tenses:"",sentence:"L'avenir appartient à ceux qui se préparent."},
+  {fr:"le passé",tr:"geçmiş",level:"B1",cat:"Isimler",tenses:"",sentence:"Il ne faut pas rester prisonnier du passé."},
+  {fr:"le présent",tr:"şimdiki zaman, şimdi",level:"B1",cat:"Isimler",tenses:"",sentence:"Vivons dans le présent et profitons de chaque moment."},
+  {fr:"la chance",tr:"şans",level:"B1",cat:"Isimler",tenses:"",sentence:"J'ai eu la chance de voyager dans de nombreux pays."},
+  {fr:"le risque",tr:"risk",level:"B1",cat:"Isimler",tenses:"",sentence:"Il faut prendre des risques pour réussir."},
+  {fr:"la confiance",tr:"güven",level:"B1",cat:"Isimler",tenses:"",sentence:"La confiance est la base de toute relation."},
+  {fr:"le respect",tr:"saygı",level:"B1",cat:"Isimler",tenses:"",sentence:"Le respect mutuel est essentiel dans une équipe."},
+  {fr:"la patience",tr:"sabır",level:"B1",cat:"Isimler",tenses:"",sentence:"Apprendre une langue demande beaucoup de patience."},
+  {fr:"l'effort",tr:"çaba, gayret",level:"B1",cat:"Isimler",tenses:"",sentence:"Avec des efforts réguliers, on peut tout apprendre."},
+  {fr:"le succès",tr:"başarı",level:"B1",cat:"Isimler",tenses:"",sentence:"Son succès est le résultat de son travail acharné."},
+  {fr:"l'échec",tr:"başarısızlık",level:"B1",cat:"Isimler",tenses:"",sentence:"L'échec est une étape vers le succès."},
+  {fr:"le bonheur",tr:"mutluluk",level:"B1",cat:"Isimler",tenses:"",sentence:"Le bonheur se trouve dans les petites choses."},
+  {fr:"la tristesse",tr:"üzüntü",level:"B1",cat:"Isimler",tenses:"",sentence:"La tristesse fait partie de la vie."},
+  {fr:"la joie",tr:"sevinç",level:"B1",cat:"Isimler",tenses:"",sentence:"Sa joie était visible sur son visage."},
+  {fr:"la peur",tr:"korku",level:"B1",cat:"Isimler",tenses:"",sentence:"Il a surmonté sa peur de parler en public."},
+  {fr:"l'amour",tr:"aşk, sevgi",level:"B1",cat:"Isimler",tenses:"",sentence:"L'amour de la famille est inconditionnel."},
+  {fr:"l'amitié",tr:"arkadaşlık",level:"B1",cat:"Isimler",tenses:"",sentence:"L'amitié est un trésor précieux dans la vie."},
+
+  // === B1 SEVİYESİ SIFATLAR (246 - 345) ===
+  {fr:"important / importante",tr:"önemli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est important de bien dormir chaque nuit."},
+  {fr:"nécessaire",tr:"gerekli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est nécessaire de pratiquer régulièrement."},
+  {fr:"possible",tr:"mümkün",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Est-il possible de changer la date du rendez-vous?"},
+  {fr:"impossible",tr:"imkânsız",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est impossible de tout faire en une seule journée."},
+  {fr:"certain / certaine",tr:"kesin, belirli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis certain que cette décision est la bonne."},
+  {fr:"probable",tr:"muhtemel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est probable qu'il pleuve demain."},
+  {fr:"différent / différente",tr:"farklı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Nous avons des opinions très différentes sur ce sujet."},
+  {fr:"similaire",tr:"benzer",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Nos situations sont similaires à bien des égards."},
+  {fr:"principal / principale",tr:"ana, başlıca",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La raison principale de son départ est le travail."},
+  {fr:"secondaire",tr:"ikincil",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce problème est secondaire par rapport aux autres."},
+  {fr:"actuel / actuelle",tr:"güncel, mevcut",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La situation actuelle est difficile pour tout le monde."},
+  {fr:"futur / future",tr:"gelecekteki",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Les générations futures méritent un monde meilleur."},
+  {fr:"global / globale",tr:"küresel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Le réchauffement climatique is un problème global."},
+  {fr:"local / locale",tr:"yerel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je préfère acheter des produits locaux."},
+  {fr:"naturel / naturelle",tr:"doğal",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce produit est fait avec des ingrédients naturels."},
+  {fr:"artificiel / artificielle",tr:"yapay",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette fleur est artificielle mais très réaliste."},
+  {fr:"traditionnel / traditionnelle",tr:"geleneksel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce plat est une recette traditionnelle de ma région."},
+  {fr:"moderne",tr:"moderne",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cet immeuble a une architecture très moderne."},
+  {fr:"professionnel / professionnelle",tr:"profesyonel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Son comportement est toujours très professionnel."},
+  {fr:"personnel / personnelle",tr:"kişisel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"C'est une décision personnelle que je respecte."},
+  {fr:"social / sociale",tr:"sosyal",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Les réseaux sociaux ont changé notre façon de communiquer."},
+  {fr:"économique",tr:"ekonomik",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La crise économique a touché de nombreuses familles."},
+  {fr:"politique",tr:"siyasi",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La situation politique est instable en ce moment."},
+  {fr:"culturel / culturelle",tr:"kültürel",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Les échanges culturels enrichissent notre vision du monde."},
+  {fr:"éducatif / éducative",tr:"eğitici",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce documentaire est très éducatif pour les enfants."},
+  {fr:"gratuit / gratuite",tr:"ücretsiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"L'entrée au musée est gratuite le premier dimanche."},
+  {fr:"payant / payante",tr:"ücretli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Le parking est payant dans ce quartier."},
+  {fr:"obligatoire",tr:"zorunlu",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La ceinture de sécurité est obligatoire en voiture."},
+  {fr:"facultatif / facultative",tr:"isteğe bağlı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La participation à cet atelier est facultative."},
+  {fr:"interdit / interdite",tr:"yasak",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est interdit de fumer dans ce bâtiment."},
+  {fr:"autorisé / autorisée",tr:"izinli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Les animaux sont autorisés dans ce parc."},
+  {fr:"disponible",tr:"mevcut, uygun",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis disponible demain après-midi."},
+  {fr:"indisponible",tr:"mevcut değil",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce produit est indisponible en ce moment."},
+  {fr:"urgent / urgente",tr:"acil",level:"B1",cat:"Sifatlar",tenses:"",sentence:"C'est urgent, il faut agir immédiatement."},
+  {fr:"prioritaire",tr:"öncelikli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce dossier est prioritaire, traitez-le en premier."},
+  {fr:"efficace",tr:"etkili",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette méthode est très efficace pour apprendre."},
+  {fr:"inefficace",tr:"etkisiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette approche est inefficace dans ce contexte."},
+  {fr:"fiable",tr:"güvenilir",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette source d'information est très fiable."},
+  {fr:"peu fiable",tr:"güvenilmez",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette information vient d'une source peu fiable."},
+  {fr:"précis / précise",tr:"kesin, hassas",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Donnez-moi une réponse précise à ma question."},
+  {fr:"vague",tr:"belirsiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Sa réponse était trop vague pour être utile."},
+  {fr:"concret / concrète",tr:"somut",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Donnez-moi un exemple concret de ce problème."},
+  {fr:"abstrait / abstraite",tr:"soyut",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce concept est trop abstrait pour les débutants."},
+  {fr:"complexe",tr:"karmaşık",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce problème is très complexe à résoudre."},
+  {fr:"simple",tr:"basit",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La solution est plus simple qu'on ne le pense."},
+  {fr:"clair / claire",tr:"açık, net",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Votre explication est très claire et précise."},
+  {fr:"confus / confuse",tr:"karışık, belirsiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ses instructions étaient confuses et difficiles."},
+  {fr:"logique",tr:"mantıklı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Sa décision est tout à fait logique."},
+  {fr:"illogique",tr:"mantıksız",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette conclusion est complètement illogique."},
+  {fr:"raisonnable",tr:"makul",level:"B1",cat:"Sifatlar",tenses:"",sentence:"C'est une demande tout à fait raisonnable."},
+  {fr:"déraisonnable",tr:"makul olmayan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ses exigences sont complètement déraisonnables."},
+  {fr:"réaliste",tr:"gerçekçi",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Soyons réalistes sur ce que nous pouvons accomplir."},
+  {fr:"irréaliste",tr:"gerçekçi olmayan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cet objectif est complètement irréaliste."},
+  {fr:"optimiste",tr:"iyimser",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est toujours optimiste face aux difficultés."},
+  {fr:"pessimiste",tr:"kötümser",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ne sois pas si pessimiste, ça va s'arranger."},
+  {fr:"ambitieux / ambitieuse",tr:"hırslı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très ambitieuse et travaille dur."},
+  {fr:"modeste",tr:"mütevazı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Malgré son succès, il reste très modeste."},
+  {fr:"arrogant",tr:"kibirli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ne sois pas arrogant, cela déplaît aux gens."},
+  {fr:"sincère",tr:"samimi",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Sa réponse était sincère et honnête."},
+  {fr:"hypocrite",tr:"ikiyüzlü",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est hypocrite, il dit une chose et en fait une autre."},
+  {fr:"fidèle",tr:"sadık",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Ce chien est très fidèle à son maître."},
+  {fr:"empathique",tr:"empatik",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très empathique envers ses amis."},
+  {fr:"introverti",tr:"içe dönük",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il préfère rester seul, il est plutôt introverti."},
+  {fr:"extraverti",tr:"dışa dönük",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle adore les fêtes, elle est très extravertie."},
+  {fr:"créatif / créative",tr:"yaratıcı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très créative dans son travail."},
+  {fr:"innovant / innovante",tr:"yenilikçi",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Cette entreprise est très innovante dans son secteur."},
+  {fr:"responsable",tr:"sorumlu",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est responsable de toute l'équipe."},
+  {fr:"irresponsable",tr:"sorumsuz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"C'est irresponsable de conduire sans ceinture."},
+  {fr:"compétent / compétente",tr:"yetkin",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très compétente dans son domaine."},
+  {fr:"incompétent / incompétente",tr:"yetersiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est incompétent pour ce type de travail."},
+  {fr:"motivé / motivée",tr:"motive",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Les étudiants sont très motivés cette année."},
+  {fr:"démotivé / démotivée",tr:"motive olmayan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est démotivé par les mauvais résultats."},
+  {fr:"engagé / engagée",tr:"kararlı, bağlı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très engagée dans son travail."},
+  {fr:"désengagé / désengagée",tr:"ilgisiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il semble désengagé depuis quelques semaines."},
+  {fr:"impliqué / impliquée",tr:"dahil olan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Tous les membres sont impliqués dans ce projet."},
+  {fr:"concerné / concernée",tr:"ilgili, endişeli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis très concerné par cette situation."},
+  {fr:"informé / informée",tr:"bilgilendirilmiş",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Tenez-moi informé de l'évolution de la situation."},
+  {fr:"ignorant / ignorante",tr:"bilgisiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis ignorant sur ce sujet, expliquez-moi."},
+  {fr:"conscient / consciente",tr:"farkında olan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis conscient des risques de cette décision."},
+  {fr:"inconscient / inconsciente",tr:"farkında olmayan",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est inconscient du danger qu'il représente."},
+  {fr:"convaincu / convaincue",tr:"ikna olmuş",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis convaincu que cette solution est la bonne."},
+  {fr:"sceptique",tr:"şüpheci",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Je suis sceptique quant à l'efficacité de ce plan."},
+  {fr:"enthousiaste",tr:"hevesli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très enthousiaste à l'idée de ce voyage."},
+  {fr:"indifférent / indifférente",tr:"kayıtsız",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est indifférent à la souffrance des autres."},
+  {fr:"sensible",tr:"hassas",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très sensible aux critiques."},
+  {fr:"insensible",tr:"duyarsız",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il semble insensible à la souffrance des autres."},
+  {fr:"tolérant / tolérante",tr:"hoşgörülü",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il faut être tolérant envers les différences."},
+  {fr:"intolérant / intolérante",tr:"hoşgörüsüz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Son comportement intolérant pose des problèmes."},
+  {fr:"ouvert / ouverte",tr:"açık fikirli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Elle est très ouverte aux nouvelles idées."},
+  {fr:"fermé / fermée",tr:"kapalı fikirli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est fermé à toute discussion sur ce sujet."},
+  {fr:"flexible",tr:"esnek",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Nous cherchons quelqu'un de flexible et adaptable."},
+  {fr:"rigide",tr:"katı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Son attitude rigide empêche tout compromis."},
+  {fr:"adaptable",tr:"uyum sağlayabilen",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il est très adaptable dans toutes les situations."},
+  {fr:"stable",tr:"istikrarlı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La situation économique is relativement stable."},
+  {fr:"instable",tr:"istikrarsız",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La situation politique est très instable."},
+  {fr:"équilibré / équilibrée",tr:"dengeli",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il mène une vie équilibrée entre travail et loisirs."},
+  {fr:"déséquilibré / déséquilibrée",tr:"dengesiz",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Son alimentation est très déséquilibrée."},
+  {fr:"durable",tr:"sürdürülebilir",level:"B1",cat:"Sifatlar",tenses:"",sentence:"We must adopt a sustainable lifestyle."},
+  {fr:"éphémère",tr:"geçici, kısa ömürlü",level:"B1",cat:"Sifatlar",tenses:"",sentence:"La gloire est souvent éphémère dans ce métier."},
+  {fr:"permanent / permanente",tr:"kalıcı",level:"B1",cat:"Sifatlar",tenses:"",sentence:"Il cherche un emploi permanent et stable."},
+
+  // === B1 SEVİYESİ İFADELER / BAĞLAÇLAR / ADVERBLER (346 - 500) ===
+  {fr:"À mon avis",tr:"Bence, benim görüşüme göre",level:"B1",cat:"Ifadeler",tenses:"",sentence:"À mon avis, cette solution est la meilleure."},
+  {fr:"Selon moi",tr:"Bana göre",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Selon moi, il faut agir rapidement sur ce problème."},
+  {fr:"D'une part... d'autre part",tr:"Bir yandan... öte yandan",level:"B1",cat:"Ifadeler",tenses:"",sentence:"D'une part, c'est cher, d'autre part, c'est de qualité."},
+  {fr:"En revanche",tr:"Öte yandan, buna karşın",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il est timide, en revanche, il est très compétent."},
+  {fr:"Cependant",tr:"Ancak, bununla birlikte",level:"B1",cat:"Ifadeler",tenses:"",sentence:"C'est une bonne idée, cependant il faut être prudent."},
+  {fr:"Par conséquent",tr:"Sonuç olarak",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il a travaillé dur, par conséquent il a réussi."},
+  {fr:"En effet",tr:"Gerçekten, aslında",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En effet, la situation est plus complexe qu'il n'y paraît."},
+  {fr:"C'est-à-dire",tr:"Yani",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il est bilingue, c'est-à-dire qu'il parle deux langues."},
+  {fr:"En général",tr:"Genellikle",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En général, je me lève tôt le matin."},
+  {fr:"En particulier",tr:"Özellikle",level:"B1",cat:"Ifadeler",tenses:"",sentence:"J'aime la cuisine française, en particulier les desserts."},
+  {fr:"De plus",tr:"Ayrıca, üstelik",level:"B1",cat:"Ifadeler",tenses:"",sentence:"De plus, il faut considérer les aspects économiques."},
+  {fr:"En outre",tr:"Bunun yanı sıra",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En outre, cette mesure aura des effets positifs."},
+  {fr:"Malgré tout",tr:"Her şeye rağmen",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Malgré tout, il garde le sourire et reste positif."},
+  {fr:"Grâce à",tr:"Sayesinde",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Grâce à son aide, j'ai pu finir le projet à temps."},
+  {fr:"À cause de",tr:"Yüzünden",level:"B1",cat:"Ifadeler",tenses:"",sentence:"À cause de la pluie, le match a été annulé."},
+  {fr:"Il s'agit de",tr:"Söz konusu olan...",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il s'agit d'un problème très sérieux à résoudre."},
+  {fr:"Il faut que",tr:"...gerekiyor",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il faut que nous trouvions une solution rapidement."},
+  {fr:"Je pense que",tr:"Düşünüyorum ki",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Je pense que nous pouvons améliorer cette situation."},
+  {fr:"Je crois que",tr:"İnanıyorum ki",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Je crois que c'est la meilleure décision possible."},
+  {fr:"Il me semble que",tr:"Bana öyle geliyor ki",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Il me semble que nous avons oublié quelque chose."},
+  {fr:"En ce qui concerne",tr:"...konusunda",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En ce qui concerne l'environnement, nous devons agir."},
+  {fr:"Quant à",tr:"...gelince",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Quant à moi, je préfère rester à la maison ce soir."},
+  {fr:"Tout d'abord",tr:"Her şeyden önce",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Tout d'abord, je voudrais vous remercier d'être là."},
+  {fr:"Ensuite",tr:"Sonra, ardından",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Ensuite, nous discuterons des solutions possibles."},
+  {fr:"Enfin",tr:"Son olarak, nihayet",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Enfin, je voudrais conclure avec cette idée importante."},
+  {fr:"En conclusion",tr:"Sonuç olarak",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En conclusion, ce projet est realizable et bénéfique."},
+  {fr:"Pour résumer",tr:"Özetlemek gerekirse",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Pour résumer, nous avons trois options principales."},
+  {fr:"En résumé",tr:"Özetle",level:"B1",cat:"Ifadeler",tenses:"",sentence:"En résumé, la situation s'est améliorée cette année."},
+  {fr:"Autrement dit",tr:"Başka bir deyişle",level:"B1",cat:"Ifadeler",tenses:"",sentence:"Autrement dit, nous devons changer notre yaklaşım."},
+  {"fr":"Sans doute","tr":"Şüphesiz","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Sans doute, c'est la meilleure solution disponible."},
+  {"fr":"Peut-être","tr":"Belki","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Peut-être qu'il viendra demain, je ne suis pas sûr."},
+  {"fr":"Probablement","tr":"Muhtemelen","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il est probablement en retard à cause du trafic."},
+  {"fr":"Certainement","tr":"Kesinlikle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Certainement, je serai là pour vous aider."},
+  {"fr":"Absolument","tr":"Kesinlikle, tabii ki","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Absolument, je suis d'accord avec votre proposition."},
+  {"fr":"Exactement","tr":"Tam olarak, kesinlikle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Exactement, c'est ce que je voulais dire."},
+  {"fr":"Effectivement","tr":"Gerçekten, hakikaten","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Effectivement, la situation a beaucoup changé."},
+  {"fr":"Malheureusement","tr":"Maalesef","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Malheureusement, je ne peux pas venir à la fête."},
+  {"fr":"Heureusement","tr":"Neyse ki","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Heureusement, personne n'a été blessé dans l'accident."},
+  {"fr":"Finalement","tr":"Sonunda","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Finalement, nous avons trouvé une solution satisfaisante."},
+  {"fr":"Récemment","tr":"Son zamanlarda","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Récemment, j'ai commencé à apprendre la guitare."},
+  {"fr":"Actuellement","tr":"Şu anda","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Actuellement, je travaille sur un projet important."},
+  {"fr":"Généralement","tr":"Genellikle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Généralement, je prends le métro pour aller au travail."},
+  {"fr":"Habituellement","tr":"Genellikle, alışkanlık olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Habituellement, je me couche avant minuit."},
+  {"fr":"Parfois","tr":"Bazen","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Parfois, il est bon de prendre du recul."},
+  {"fr":"Souvent","tr":"Sık sık","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je vais souvent au cinéma le week-end."},
+  {"fr":"Rarement","tr":"Nadiren","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je mange rarement de la viande rouge."},
+  {"fr":"Jamais","tr":"Hiçbir zaman","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je ne mange jamais de fast-food."},
+  {"fr":"Toujours","tr":"Her zaman","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il est toujours à l'heure pour ses rendez-vous."},
+  {"fr":"Déjà","tr":"Zaten, daha önce","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'ai déjà visité Paris deux fois."},
+  {"fr":"Encore","tr":"Hâlâ, daha","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il travaille encore sur ce projet difficile."},
+  {"fr":"Bientôt","tr":"Yakında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Nous nous reverrons bientôt, j'espère."},
+  {"fr":"Maintenant","tr":"Şimdi","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Maintenant, je comprends mieux la situation."},
+  {"fr":"Tout de suite","tr":"Hemen şimdi","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je reviens tout de suite, attendez-moi."},
+  {"fr":"Plus tard","tr":"Daha sonra","level":"B1","cat":"Ifadeler","tenses":"","sentence":"On en parlera plus tard, j'ai une réunion maintenant."},
+  {"fr":"Avant","tr":"Önce, daha önce","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Avant de partir, vérifie que tu as tout."},
+  {"fr":"Après","tr":"Sonra","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Après le travail, je vais faire du sport."},
+  {"fr":"Pendant","tr":"Sırasında, esnasında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Pendant les vacances, j'ai lu beaucoup de livres."},
+  {"fr":"Depuis","tr":"...den beri","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'apprends le français depuis trois ans."},
+  {"fr":"Jusqu'à","tr":"...e kadar","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je travaille jusqu'à dix-huit heures chaque jour."},
+  {"fr":"Dès que","tr":"...er ermez","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Dès que j'arrive, je t'appelle untuk te prévenir."},
+  {"fr":"Tant que","tr":"...dığı sürece","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Tant que tu travailles dur, tu réussiras."},
+  {"fr":"Bien que","tr":"Her ne kadar... olsa da","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Bien qu'il soit fatigué, il continue à travailler."},
+  {"fr":"Même si","tr":"...olsa bile","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Même si c'est difficile, je vais essayer."},
+  {"fr":"Afin de","tr":"...için, amacıyla","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'étudie afin de réussir mon examen."},
+  {"fr":"Pour que","tr":"...için (subjonctif)","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je t'explique pour que tu comprennes mieux."},
+  {"fr":"Sans que","tr":"...meksizin","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il est parti sans que je le sache."},
+  {"fr":"À condition que","tr":"...şartıyla","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je viendrai à condition que tu m'invites officiellement."},
+  {"fr":"Au cas où","tr":"...ihtimaline karşı","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Prends un parapluie au cas où il pleuvrait."},
+  {"fr":"Quoi qu'il en soit","tr":"Her halükarda","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Quoi qu'il en soit, nous devons prendre une décision."},
+  {"fr":"En tout cas","tr":"Her durumda, her neyse","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En tout cas, merci pour votre aide précieuse."},
+  {"fr":"C'est pourquoi","tr":"Bu yüzden","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il pleut, c'est pourquoi je reste à la maison."},
+  {"fr":"Voilà pourquoi","tr":"İşte bu yüzden","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Voilà pourquoi je think que cette solution est meilleure."},
+  {"fr":"Non seulement... mais aussi","tr":"Sadece... değil, aynı zamanda","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il est non seulement intelligent mais aussi très travailleur."},
+  {"fr":"Ni... ni","tr":"Ne... ne de","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je ne veux ni café ni thé, juste de l'eau."},
+  {"fr":"Soit... soit","tr":"Ya... ya da","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Soit tu viens avec nous, soit tu restes ici."},
+  {"fr":"Plus... plus","tr":"Ne kadar... o kadar","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Plus tu pratiques, plus tu t'améliores."},
+  {"fr":"Moins... moins","tr":"Ne kadar az... o kadar az","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Moins tu dors, moins tu es efficace."},
+  {"fr":"Autant... autant","tr":"Bir yandan... öte yandan","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Autant j'aime la mer, autant je déteste la montagne."},
+  {"fr":"Tant mieux","tr":"Ne iyi, çok güzel","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Tu as réussi ton examen? Tant mieux!"},
+  {"fr":"Tant pis","tr":"Ne yazık, olsun","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il ne peut pas venir? Tant pis, on ira sans lui."},
+  {"fr":"N'importe quoi","tr":"Her şey, saçmalık","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il dit n'importe quoi, ne l'écoute pas."},
+  {"fr":"N'importe où","tr":"Her yerde","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je peux travailler n'importe où avec mon ordinateur."},
+  {"fr":"N'importe quand","tr":"Her zaman","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Tu peux m'appeler n'importe quand, je suis disponible."},
+  {"fr":"Quelque chose","tr":"Bir şey","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'ai quelque chose d'important à te dire."},
+  {"fr":"Quelqu'un","tr":"Biri","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Quelqu'un a appelé pendant ton absence."},
+  {"fr":"Personne ne","tr":"Hiç kimse","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Personne ne sait la vérité sur cette affaire."},
+  {"fr":"Rien ne","tr":"Hiçbir şey","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Rien ne peut l'arrêter quand il a décidé quelque chose."},
+  {"fr":"Tout le monde","tr":"Herkes","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Tout le monde est invité à la fête de fin d'année."},
+  {"fr":"Chacun / chacune","tr":"Her biri","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Chacun a ses propres opinions et valeurs."},
+  {"fr":"La plupart de","tr":"Çoğu","level":"B1","cat":"Ifadeler","tenses":"","sentence":"La plupart des étudiants ont réussi l'examen."},
+  {"fr":"Beaucoup de","tr":"Çok fazla","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il y a beaucoup de choses à faire avant demain."},
+  {"fr":"Peu de","tr":"Az","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il y a peu de temps pour finir ce travail."},
+  {"fr":"Assez de","tr":"Yeterince","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'ai assez de temps pour finir ce projet."},
+  {"fr":"Trop de","tr":"Çok fazla (aşırı)","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il y a trop de bruit ici pour travailler."},
+  {"fr":"Autant de","tr":"O kadar çok","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je n'ai jamais vu autant de monde dans ce café."},
+  {"fr":"Davantage de","tr":"Daha fazla","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Nous avons besoin de davantage de temps pour finir."},
+  {"fr":"Environ","tr":"Yaklaşık","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il y avait environ deux cents personnes à la conférence."},
+  {"fr":"À peu près","tr":"Aşağı yukarı","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Ça coûte à peu près cinquante euros."},
+  {"fr":"Presque","tr":"Neredeyse","level":"B1","cat":"Ifadeler","tenses":"","sentence":"J'ai presque fini mon travail pour aujourd'hui."},
+  {"fr":"Surtout","tr":"Özellikle, her şeyden önce","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Surtout, n'oublie pas de prendre ton passeport."},
+  {"fr":"Notamment","tr":"Özellikle, bilhassa","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Plusieurs pays, notamment la France, ont signé cet accord."},
+  {"fr":"Voire","tr":"Hatta","level":"B1","cat":"Ifadeler","tenses":"","sentence":"C'est difficile, voire impossible à réaliser seul."},
+  {"fr":"Pourtant","tr":"Oysa, buna rağmen","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il a travaillé dur, pourtant il n'a pas réussi."},
+  {"fr":"Néanmoins","tr":"Bununla birlikte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"C'est cher, néanmoins la qualité est excellente."},
+  {"fr":"Toutefois","tr":"Ancak, bununla birlikte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"C'est une bonne idée, toutefois il faut être prudent."},
+  {"fr":"Or","tr":"Oysa, halbuki","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je pensais qu'il viendrait, or il n'est pas là."},
+  {"fr":"Ainsi","tr":"Böylece, bu şekilde","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Ainsi, nous pouvons résoudre ce problème efficacement."},
+  {"fr":"Donc","tr":"Dolayısıyla, öyleyse","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il est malade, donc il ne peut pas venir."},
+  {"fr":"Car","tr":"Çünkü","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Je reste à la maison car il fait mauvais temps."},
+  {"fr":"Puisque","tr":"Madem ki, çünkü","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Puisque tu es là, aide-moi avec ce problème."},
+  {"fr":"Comme","tr":"Gibi, çünkü","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Comme il pleut, nous restons à l'intérieur."},
+  {"fr":"Alors que","tr":"Oysa, iken","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il rit alors que la situation est grave."},
+  {"fr":"Tandis que","tr":"Oysa, iken","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Il travaille tandis que ses amis se reposent."},
+  {"fr":"Dès lors","tr":"O andan itibaren","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Dès lors, tout a changé dans notre relation."},
+  {"fr":"À partir de","tr":"...den itibaren","level":"B1","cat":"Ifadeler","tenses":"","sentence":"À partir de demain, je commence mon nouveau régime."},
+  {"fr":"En dehors de","tr":"...dışında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En dehors du travail, j'aime faire du sport."},
+  {"fr":"Au lieu de","tr":"...yerine","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Au lieu de te plaindre, essaie de trouver une solution."},
+  {"fr":"En plus de","tr":"...ek olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En plus de son travail, il fait du bénévolat."},
+  {"fr":"À part","tr":"...dışında, hariç","level":"B1","cat":"Ifadeler","tenses":"","sentence":"À part ça, tout va bien dans ma vie."},
+  {"fr":"Quant à moi","tr":"Bana gelince","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Quant à moi, je préfère rester neutre dans ce débat."},
+  {"fr":"Pour ma part","tr":"Benim açımdan","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Pour ma part, je pense que nous devons agir maintenant."},
+  {"fr":"De mon côté","tr":"Benim tarafımdan","level":"B1","cat":"Ifadeler","tenses":"","sentence":"De mon côté, j'ai tout préparé pour la réunion."},
+  {"fr":"En ce moment","tr":"Şu an","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En ce moment, je lis un livre très interessant."},
+  {"fr":"À l'heure actuelle","tr":"Günümüzde","level":"B1","cat":"Ifadeler","tenses":"","sentence":"À l'heure actuelle, la technologie évolue très vite."},
+  {"fr":"De nos jours","tr":"Günümüzde","level":"B1","cat":"Ifadeler","tenses":"","sentence":"De nos jours, tout le monde utilise les réseaux sociaux."},
+  {"fr":"Autrefois","tr":"Eskiden","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Autrefois, les gens communiquaient par lettres."},
+  {"fr":"À l'avenir","tr":"Gelecekte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"À l'avenir, les voitures électriques seront plus courantes."},
+  {"fr":"Dorénavant","tr":"Bundan böyle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Dorénavant, je ferai plus attention à ma santé."},
+  {"fr":"Désormais","tr":"Artık, bundan böyle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Désormais, je travaille depuis chez moi."},
+  {"fr":"Jadis","tr":"Eskiden, bir zamanlar","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Jadis, ce quartier était très différent de maintenant."},
+  {"fr":"Naguère","tr":"Yakın zamanda, eskiden","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Naguère, ce bâtiment était une usine."},
+  {"fr":"Auparavant","tr":"Daha önce, evvelce","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Auparavant, je n'aimais pas les légumes."},
+  {"fr":"Par la suite","tr":"Daha sonra","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Par la suite, nous avons trouvé une meilleure solution."},
+  {"fr":"En premier lieu","tr":"İlk olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En premier lieu, il faut analyser le problème."},
+  {"fr":"En dernier lieu","tr":"Son olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En dernier lieu, nous vérifierons les résultats."},
+  {"fr":"Avant tout","tr":"Her şeyden önce","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Avant tout, il faut rester calme dans cette situation."},
+  {"fr":"Après tout","tr":"Sonuçta","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Après tout, c'est sa décision et je la respecte."},
+  {"fr":"En fin de compte","tr":"Sonuçta","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En fin de compte, tout s'est bien passé."},
+  {"fr":"Au fond","tr":"Aslında, özünde","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Au fond, je pense qu'il a raison sur ce point."},
+  {"fr":"En fait","tr":"Aslında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En fait, la situation is plus simple qu'elle n'y paraît."},
+  {"fr":"En réalité","tr":"Gerçekte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En réalité, ce projet est beaucoup plus complexe."},
+  {"fr":"À vrai dire","tr":"Doğrusu","level":"B1","cat":"Ifadeler","tenses":"","sentence":"À vrai dire, je ne suis pas sûr de ma décision."},
+  {"fr":"Franchement","tr":"Açıkçası","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Franchement, je ne comprends pas cette décision."},
+  {"fr":"Honnêtement","tr":"Dürüstçe","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Honnêtement, je pense que tu as fait une erreur."},
+  {"fr":"Sincèrement","tr":"Samimiyetle","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Sincèrement, je suis désolé pour ce malentendu."},
+  {"fr":"Personnellement","tr":"Kişisel olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Personnellement, je préfère travailler le matin."},
+  {"fr":"Globalement","tr":"Genel olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Globalement, le projet s'est bien déroulé."},
+  {"fr":"Dans l'ensemble","tr":"Genel olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Dans l'ensemble, les résultats sont satisfaisants."},
+  {"fr":"En moyenne","tr":"Ortalama olarak","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En moyenne, je dors sept heures par nuit."},
+  {"fr":"En principe","tr":"Prensipte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En principe, la réunion commence à neuf heures."},
+  {"fr":"En pratique","tr":"Pratikte","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En pratique, c'est daha zor que prévu."},
+  {"fr":"En théorie","tr":"Teoride","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En théorie, c'est une bonne idée, mais en pratique?"},
+  {"fr":"Contrairement à","tr":"...aksine","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Contrairement à ce qu'on pense, c'est facile."},
+  {"fr":"Par rapport à","tr":"...ile karşılaştırıldığında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"Par rapport à l'année dernière, les résultats sont meilleurs."},
+  {"fr":"En comparaison avec","tr":"...ile karşılaştırıldığında","level":"B1","cat":"Ifadeler","tenses":"","sentence":"En comparaison avec Paris, Lyon est plus calme."}
+];
+
+/* ======== UYGULAMA JS (gömülü) ======== */
+
+(function(){
+  const total = allWords.length;
+  if (total === 0) {
+    document.getElementById('word').textContent = "allWords dizisi boş.";
+    return;
+  }
+
+  let index = 0;
+  let paused = false;
+  let autoplayTimer = null;
+  let revealTimers = [];
+  let audio = new Audio();
+  let userInteracted = false;
+
+  const wordEl = document.getElementById('word');
+  const meaningEl = document.getElementById('meaning');
+  const sentenceWrap = document.getElementById('sentence-wrap');
+  const sentenceEl = document.getElementById('sentence');
+  const levelTag = document.getElementById('level-tag');
+  const counterEl = document.getElementById('counter');
+  const progressBar = document.getElementById('progress-bar');
+  const progBar = document.getElementById('progBar');
+
+  document.getElementById('counter').textContent = (index+1) + ' / ' + total;
+
+  // İndeksi 3 basamağa (örn: 001, 002) düşürmek için yardımcı fonksiyon
+  function pad(n, size=3){ return String(n).padStart(size,'0'); }
+
+  // Python dosya adlandırma standardı ile eşleştirilmiş fonksiyon
+  function audioFor(i){
+    const card = allWords[i];
+    if (!card) return '';
+    if (card.audio && card.audio.trim()) return card.audio;
+
+    // Python enumerate(words_data, start=1) mantığı
+    const paddedIndex = pad(i + 1);
+    
+    // Python adlandırma mantığındaki safe_word_name regex dönüşümü
+    // Boşluk, taksim gibi geçersiz karakterleri alt çizgiye çevirir
+    const safeWordName = card.fr.replace(/[\\/\*?:"<>| ]/g, '_');
+    
+    return 'audio_outputs/' + paddedIndex + '_' + safeWordName + '.mp3';
+  }
+
+  // Kelimeye tıklandığında sesi el ile tetikleyecek fonksiyon
+  window.playCurrentAudio = function() {
+    userInteracted = true;
+    const src = audioFor(index);
+    if (src) {
+      audio.src = src;
+      audio.currentTime = 0;
+      audio.play().catch(e => {
+        console.warn("Ses çalınamadı. Lütfen ses dosyalarının 'audio_outputs' klasöründe mevcut olduğunu doğrulayın.", e);
+      });
+    }
+  };
+
+  function clearRevealTimers(){
+    revealTimers.forEach(t => clearTimeout(t));
+    revealTimers = [];
+  }
+  function resetAutoplay(){
+    if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }
+    progBar.style.width = '0%';
+  }
+
+  function startProgress(ms){
+    clearInterval(window._progressInt);
+    progBar.style.width = '0%';
+    const start = Date.now();
+    window._progressInt = setInterval(()=>{
+      const elapsed = Date.now() - start;
+      const pct = Math.min(100, (elapsed/ms)*100);
+      progBar.style.width = pct + '%';
+      if (pct >= 100) clearInterval(window._progressInt);
+    }, 60);
+  }
+
+  function showCard(i, opts={startTimers:true}) {
+    if (i < 0) i = 0;
+    if (i >= total) i = total - 1;
+    index = i;
+    const card = allWords[index];
+    document.getElementById('counter').textContent = (index+1) + ' / ' + total;
+
+    wordEl.textContent = card.fr || '';
+    meaningEl.textContent = card.tr || '';
+    sentenceEl.textContent = card.sentence || '';
+    levelTag.textContent = (card.level || '') + (card.cat ? " • " + card.cat : "");
+
+    meaningEl.style.opacity = 0;
+    sentenceWrap.style.opacity = 0;
+
+    clearRevealTimers();
+    resetAutoplay();
+    audio.pause();
+    audio.src = '';
+
+    const w1 = Math.max(0, parseFloat(document.getElementById('wait1').value || 3)) * 1000;
+    const w2 = Math.max(0, parseFloat(document.getElementById('wait2').value || 2)) * 1000;
+    const w3 = Math.max(0, parseFloat(document.getElementById('wait3').value || 4)) * 1000;
+    const totalMs = w1 + w2 + w3 + 500;
+
+    if (opts.startTimers) {
+      revealTimers.push(setTimeout(()=>{ meaningEl.style.opacity = 1; }, w1));
+      revealTimers.push(setTimeout(()=>{ sentenceWrap.style.opacity = 1; }, w1 + w2));
+      if (document.getElementById('autoAudioSelect').value === 'yes') {
+        revealTimers.push(setTimeout(()=>{
+          if (userInteracted) {
+            const src = audioFor(index);
+            audio.src = src;
+            audio.currentTime = 0;
+            audio.play().catch(()=>{});
+          }
+        }, w1 + w2 + Math.max(200, Math.min(800, w3/3))));
+      }
+      autoplayTimer = setTimeout(()=>{
+        if (!paused) {
+          if (index < total-1) showCard(index+1);
+          else showCard(0);
+        }
+      }, totalMs);
+      startProgress(totalMs);
+    }
+  }
+
+  window.prevCard = function(){ userInteracted = true; paused = false; clearRevealTimers(); resetAutoplay(); if (index>0) showCard(index-1); else showCard(0); };
+  window.manualNext = function(){ userInteracted = true; paused = false; clearRevealTimers(); resetAutoplay(); if (index < total-1) showCard(index+1); else showCard(0); };
+  window.togglePause = function(){ userInteracted = true; paused = !paused; if (paused) { clearRevealTimers(); resetAutoplay(); audio.pause(); } else { showCard(index); } };
+  window.openSettings = function(){ document.getElementById('settingsModal').classList.remove('hidden'); document.getElementById('settingsModal').style.display='block'; };
+  window.closeSettings = function(){ document.getElementById('settingsModal').classList.add('hidden'); document.getElementById('settingsModal').style.display='none'; };
+  window.saveSettings = function(){ userInteracted = true; closeSettings(); showCard(0); };
+  window.openSearch = function(){ document.getElementById('searchModal').classList.remove('hidden'); document.getElementById('searchModal').style.display='block'; document.getElementById('searchInput').focus(); };
+  window.closeSearch = function(){ document.getElementById('searchModal').classList.add('hidden'); document.getElementById('searchModal').style.display='none'; };
+  window.toggleFullscreen = function(){ document.body.classList.toggle('fullscreen-mode'); };
+  window.toggleFav = function(){ const b = document.getElementById('fav-btn'); b.classList.toggle('active'); };
+  window.toggleFavFilter = function(){ alert('Fav filtre örneği — istersen özelleştireyim'); };
+  window.openDailyModal = function(){ alert('Günün kelimeleri modülü (isteğe göre doldurabilirim)'); };
+  window.markDontKnow = function(){ alert('İşaretlendi: bilmiyorum'); if (index < total-1) showCard(index+1); };
+  window.markKnew = function(){ alert('İşaretlendi: bildim'); if (index < total-1) showCard(index+1); };
+
+  window.doSearch = function(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const out = document.getElementById('searchResults');
+    out.innerHTML = '';
+    if (!q) return;
+    const results = allWords.filter((c,i)=> (c.fr && c.fr.toLowerCase().includes(q)) || (c.tr && c.tr.toLowerCase().includes(q)) ).slice(0,80);
+    results.forEach((r,i)=>{
+      const div = document.createElement('div');
+      div.style.padding='8px';
+      div.style.borderBottom='1px solid rgba(255,255,255,0.04)';
+      div.style.cursor='pointer';
+      div.innerHTML = '<strong style="color:#00d9ff">'+ r.fr +'</strong> <span style="color:#00ff88;margin-left:8px">'+ (r.tr||'') +'</span><div style="font-size:12px;color:#9fb0c8">'+ (r.level||'') + ' • ' + (r.cat||'') +'</div>';
+      div.addEventListener('click', ()=> {
+        const idx = allWords.indexOf(r);
+        if (idx >= 0) {
+          closeSearch();
+          showCard(idx);
+        }
+      });
+      out.appendChild(div);
+    });
+  };
+
+  ['click','touchstart','keydown'].forEach(evt=>{
+    window.addEventListener(evt, ()=>{ userInteracted = true; }, { once:true });
+  });
+
+  showCard(0, {startTimers:false});
+})();
+</script>
+</body>
+</html>
